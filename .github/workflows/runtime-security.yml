@@ -36,7 +36,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: 1.27.3
+          go-version: 1.27.4
           cache: false
       - name: Validate manual release request
         if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
@@ -64,7 +64,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(go env GOVERSION)" = go1.27.3
+          test "$(go env GOVERSION)" = go1.27.4
           image=local/network-diagnostics-service:"${VERSION}"
           bash scripts/validate.sh
           docker build --build-arg VERSION="$VERSION" --build-arg SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)" -t "$image" .
@@ -74,14 +74,14 @@ jobs:
           docker cp "$container:/network-diagnostics-service" evidence/product
           docker cp "$container:/etc/ssl/certs/ca-certificates.crt" evidence/ca-certificates.crt
           go version -m evidence/product | tee evidence/product-go-version.txt
-          grep -F 'go1.27.3' evidence/product-go-version.txt
+          grep -F 'go1.27.4' evidence/product-go-version.txt
           test -s evidence/ca-certificates.crt
           sha256sum evidence/product evidence/ca-certificates.crt > evidence/SHA256SUMS
           docker image inspect "$image" > evidence/image-inspect.json
       - name: Scan the tested runtime image
         shell: bash
         env:
-          TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.74.0@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969
+          TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
           TESTED_IMAGE: local/network-diagnostics-service:${{ inputs.release_tag || 'dev' }}
         run: |
           set -euo pipefail
